@@ -1,0 +1,80 @@
+{
+  "tones": {
+    "calm": {
+      "label": "Calm",
+      "primary_hex": "#3B82F6",
+      "glow_hex": "#60A5FA",
+      "surface_tint_hex": "#0D1117",
+      "pulse_speed_ms": 2400,
+      "cursor_speed": "balanced",
+      "waveform_energy": 0.45
+    },
+    "excited": {
+      "label": "Active",
+      "primary_hex": "#D97706",
+      "glow_hex": "#F59E0B",
+      "surface_tint_hex": "#0D1117",
+      "pulse_speed_ms": 1400,
+      "cursor_speed": "balanced",
+      "waveform_energy": 0.78
+    },
+    "brainstorming": {
+      "label": "Planning",
+      "primary_hex": "#D97706",
+      "glow_hex": "#FBBF24",
+      "surface_tint_hex": "#0D1117",
+      "pulse_speed_ms": 1800,
+      "cursor_speed": "balanced",
+      "waveform_energy": 0.65
+    },
+    "rushed": {
+      "label": "Urgent",
+      "primary_hex": "#DC2626",
+      "glow_hex": "#EF4444",
+      "surface_tint_hex": "#0D1117",
+      "pulse_speed_ms": 900,
+      "cursor_speed": "fast",
+      "waveform_energy": 0.95
+    },
+    "confused": {
+      "label": "Guiding",
+      "primary_hex": "#0D9488",
+      "glow_hex": "#14B8A6",
+      "surface_tint_hex": "#0D1117",
+      "pulse_speed_ms": 2000,
+      "cursor_speed": "slow",
+      "waveform_energy": 0.55
+    },
+    "guiding": {
+      "label": "Guiding",
+      "primary_hex": "#0D9488",
+      "glow_hex": "#14B8A6",
+      "surface_tint_hex": "#0D1117",
+      "pulse_speed_ms": 2000,
+      "cursor_speed": "slow",
+      "waveform_energy": 0.55
+    }
+  },
+  "system_states": {
+    "idle": {
+      "label": "Idle",
+      "primary_hex": "#6E7681",
+      "glow_hex": "#8B949E"
+    },
+    "paused": {
+      "label": "Paused",
+      "primary_hex": "#D97706",
+      "glow_hex": "#F59E0B"
+    },
+    "confirming": {
+      "label": "Approval",
+      "primary_hex": "#CA8A04",
+      "glow_hex": "#EAB308"
+    },
+    "stopped": {
+      "label": "Stopped",
+      "primary_hex": "#DC2626",
+      "glow_hex": "#EF4444"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AeroMind</string>
+    <string name="accessibility_service_label">AeroMind UI Automation</string>
+    <string name="accessibility_service_description">Allows AeroMind to tap, swipe, scroll, read active UI focus, type drafted ideas, and listen for Volume-Down double-press emergency stop.</string>
+</resources>

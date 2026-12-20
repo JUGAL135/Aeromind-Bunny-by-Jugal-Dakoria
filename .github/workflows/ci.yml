@@ -1,0 +1,102 @@
+name: AeroMind CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows-test:
+    name: Windows Python ${{ matrix.python-version }}
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: desktop-windows/requirements.txt
+
+      - name: Install Windows dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r desktop-windows/requirements.txt
+
+      - name: Compile-check desktop Python sources
+        run: |
+          python -c "import glob, py_compile; [py_compile.compile(p, doraise=True) for p in glob.glob('desktop-windows/**/*.py', recursive=True)]"
+
+      - name: Run unit & security test suite
+        working-directory: desktop-windows
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: pytest tests -v
+
+  security-hygiene:
+    name: Schema & Repository Secret Hygiene
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate shared JSON specs & scan tracked files for leaked secrets
+        run: |
+          python3 - <<'PY'
+          import json
+          import pathlib
+          import re
+          import subprocess
+          import sys
+
+          for json_path in ("shared/protocol.json", "shared/tone_palette.json"):
+              data = json.loads(pathlib.Path(json_path).read_text(encoding="utf-8"))
+              assert data, f"{json_path} is empty"
+
+          assert pathlib.Path("shared/system_prompt.md").is_file()
+
+          tracked = subprocess.check_output(["git", "ls-files"], text=True).splitlines()
+          forbidden_names = (".env", ".log", ".jks", ".keystore", ".apk", ".aab", ".pem", ".p12")
+          secret_patterns = [
+              re.compile(r"AIza[0-9A-Za-z\-_]{25,}"),
+              re.compile(r"(?:ghp|gho|ghu|ghs)_[0-9A-Za-z]{25,}"),
+              re.compile(r"AKIA[0-9A-Z]{16}"),
+              re.compile(r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----"),
+          ]
+
+          failures = []
+          for rel in tracked:
+              low = rel.lower()
+              if rel.endswith(".env.example"):
+                  continue
+              if low.endswith(forbidden_names) or "/.env" in low:
+                  failures.append(f"Forbidden tracked file: {rel}")
+              p = pathlib.Path(rel)
+              if p.is_file() and p.suffix.lower() not in (".png", ".ico", ".webp", ".jpg"):
+                  txt = p.read_text(encoding="utf-8", errors="ignore")
+                  if "tests/" not in rel:
+                      for pat in secret_patterns:
+                          if pat.search(txt):
+                              failures.append(f"Potential secret in {rel}")
+
+          if failures:
+              print("\n".join(failures))
+              sys.exit(1)
+          print(f"Validated {len(tracked)} tracked files with zero leaked secrets.")
+          PY

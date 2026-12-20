@@ -1,0 +1,300 @@
+{
+  "version": "1.0.0",
+  "live_api": {
+    "model": "gemini-4-live",
+    "api_version": "v1beta",
+    "websocket_endpoint": "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent",
+    "voice_name": "Kore",
+    "audio_input": {
+      "mime_type": "audio/pcm;rate=16000",
+      "sample_rate_hz": 16000,
+      "channels": 1,
+      "encoding": "pcm_s16le",
+      "chunk_ms": 100
+    },
+    "audio_output": {
+      "mime_type": "audio/pcm;rate=24000",
+      "sample_rate_hz": 24000,
+      "channels": 1,
+      "encoding": "pcm_s16le"
+    },
+    "video_input": {
+      "mime_type": "image/jpeg",
+      "max_width_px": 1280,
+      "jpeg_quality": 70,
+      "fps": 1.0
+    },
+    "coordinate_space": {
+      "min": 0,
+      "max": 1000,
+      "origin": "top_left"
+    }
+  },
+  "tone_states": [
+    "calm",
+    "excited",
+    "brainstorming",
+    "rushed",
+    "confused",
+    "guiding"
+  ],
+  "destructive_keywords": [
+    "delete",
+    "remove",
+    "erase",
+    "format",
+    "wipe",
+    "send",
+    "submit",
+    "pay",
+    "payment",
+    "checkout",
+    "purchase",
+    "transfer",
+    "shutdown",
+    "restart",
+    "reboot",
+    "uninstall",
+    "publish",
+    "post"
+  ],
+  "tools": [
+    {
+      "name": "open_app",
+      "description": "Launch an application by common name or open a web URL on the active device.",
+      "parameters": {
+        "type": "OBJECT",
+        "properties": {
+          "app_name": {
+            "type": "STRING",
+            "description": "Application name (e.g., Chrome, Edge, Notepad, VS Code, Excel, Word, Explorer, Calculator, Notes, Settings) or an https:// URL."
+          }
+        },
+        "required": ["app_name"]
+      }
+    },
+    {
+      "name": "tap_or_click",
+      "description": "Move smoothly with human-like Bezier physics to normalized 0-1000 screen coordinates and click or tap.",
+      "parameters": {
+        "type": "OBJECT",
+        "properties": {
+          "x_norm": {
+            "type": "NUMBER",
+            "description": "Normalized X coordinate in [0, 1000] where 0 is the left edge and 1000 is the right edge."
+          },
+          "y_norm": {
+            "type": "NUMBER",
+            "description": "Normalized Y coordinate in [0, 1000] where 0 is the top edge and 1000 is the bottom edge."
+          },
+          "action_type": {
+            "type": "STRING",
+            "enum": ["single", "double", "right", "long_press"],
+            "description": "Interaction type: 'single' (default), 'double', 'right' (desktop right-click), or 'long_press' (touch hold)."
+          }
+        },
+        "required": ["x_norm", "y_norm"]
+      }
+    },
+    {
+      "name": "swipe_or_scroll",
+      "description": "Smoothly scroll on desktop or perform a smooth Bezier swipe on touchscreens between two normalized 0-1000 coordinates.",
+      "parameters": {
+        "type": "OBJECT",
+        "properties": {
+          "start_x": {
+            "type": "NUMBER",
+            "description": "Normalized start X coordinate in [0, 1000]."
+          },
+          "start_y": {
+            "type": "NUMBER",
+            "description": "Normalized start Y coordinate in [0, 1000]."
+          },
+          "end_x": {
+            "type": "NUMBER",
+            "description": "Normalized end X coordinate in [0, 1000]."
+          },
+          "end_y": {
+            "type": "NUMBER",
+            "description": "Normalized end Y coordinate in [0, 1000]."
+          },
+          "duration_ms": {
+            "type": "INTEGER",
+            "description": "Motion duration in milliseconds (default 350)."
+          }
+        },
+        "required": ["start_x", "start_y", "end_x", "end_y"]
+      }
+    },
+    {
+      "name": "type_text",
+      "description": "Type or paste Unicode text cleanly into an input field (optionally clicking x_norm, y_norm first to focus it, e.g., Chrome search/form inputs) and optionally pressing Enter.",
+      "parameters": {
+        "type": "OBJECT",
+        "properties": {
+          "text": {
+            "type": "STRING",
+            "description": "Text content to insert. Supports English, Hindi, Gujarati, URLs, search queries, and multi-line drafts."
+          },
+          "press_enter": {
+            "type": "BOOLEAN",
+            "description": "If true, presses Enter/Return after inserting text (default false)."
+          },
+          "clear_first": {
+            "type": "BOOLEAN",
+            "description": "If true, clears existing text in the input field (Ctrl+A + Backspace) before typing/pasting (recommended for search and address bars)."
+          },
+          "x_norm": {
+            "type": "NUMBER",
+            "description": "Optional normalized X [0, 1000] of the input field to click and focus before typing."
+          },
+          "y_norm": {
+            "type": "NUMBER",
+            "description": "Optional normalized Y [0, 1000] of the input field to click and focus before typing."
+          }
+        },
+        "required": ["text"]
+      }
+    },
+    {
+      "name": "system_nav",
+      "description": "Execute a system navigation action or keyboard shortcut. Windows accepts combinations like 'ctrl+s', 'ctrl+c', 'ctrl+v', 'alt+tab', 'win+r', 'enter', 'esc'. Android accepts 'back', 'home', 'recents', 'notifications', 'quick_settings'.",
+      "parameters": {
+        "type": "OBJECT",
+        "properties": {
+          "action": {
+            "type": "STRING",
+            "description": "Shortcut string (Windows) or global navigation action name (Android)."
+          }
+        },
+        "required": ["action"]
+      }
+    },
+    {
+      "name": "draw_annotation",
+      "description": "Draw a temporary non-blocking visual callout on the transparent click-through screen overlay to guide the user or highlight a target.",
+      "parameters": {
+        "type": "OBJECT",
+        "properties": {
+          "shape": {
+            "type": "STRING",
+            "enum": ["circle", "box", "arrow", "label"],
+            "description": "Overlay shape type."
+          },
+          "x_norm": {
+            "type": "NUMBER",
+            "description": "Normalized X coordinate in [0, 1000]."
+          },
+          "y_norm": {
+            "type": "NUMBER",
+            "description": "Normalized Y coordinate in [0, 1000]."
+          },
+          "w_norm": {
+            "type": "NUMBER",
+            "description": "Normalized width in [0, 1000]."
+          },
+          "h_norm": {
+            "type": "NUMBER",
+            "description": "Normalized height in [0, 1000]."
+          },
+          "label": {
+            "type": "STRING",
+            "description": "Short guiding caption displayed beside the highlight."
+          },
+          "duration_sec": {
+            "type": "INTEGER",
+            "description": "Display duration in seconds (default 5)."
+          }
+        },
+        "required": ["shape", "x_norm", "y_norm", "w_norm", "h_norm", "label"]
+      }
+    },
+    {
+      "name": "update_tone_state",
+      "description": "Update the floating pill bar visual tone indicator, cursor speed adaptation, and short status message based on detected vocal tone and intent.",
+      "parameters": {
+        "type": "OBJECT",
+        "properties": {
+          "tone": {
+            "type": "STRING",
+            "enum": ["calm", "excited", "brainstorming", "rushed", "confused", "guiding"],
+            "description": "Detected user vocal tone or active interaction mode."
+          },
+          "status_text": {
+            "type": "STRING",
+            "description": "Brief live action text shown inside the floating pill bar (under 48 characters)."
+          }
+        },
+        "required": ["tone", "status_text"]
+      }
+    },
+    {
+      "name": "request_confirmation",
+      "description": "Pause autonomous execution and ask the user for explicit Approve/Cancel confirmation before performing any destructive, irreversible, financial, or external-send action.",
+      "parameters": {
+        "type": "OBJECT",
+        "properties": {
+          "action_summary": {
+            "type": "STRING",
+            "description": "Clear, specific description of the sensitive action awaiting approval."
+          }
+        },
+        "required": ["action_summary"]
+      }
+    },
+    {
+      "name": "locate_ui_element",
+      "description": "Look up the exact [0, 1000] normalized bounding center (x_norm, y_norm) of a named UI button, folder, sidebar item, tab, or menu label from the OS accessibility tree before clicking.",
+      "parameters": {
+        "type": "OBJECT",
+        "properties": {
+          "query": {
+            "type": "STRING",
+            "description": "Visible label or partial name of the UI item to locate (e.g., 'Documents', 'Downloads', 'Save', 'Chrome')."
+          }
+        },
+        "required": ["query"]
+      }
+    },
+    {
+      "name": "read_screen_text",
+      "description": "Extract verbatim visible text items, labels, prices, table rows, or options from the active foreground window using the OS accessibility tree for accurate comparison and analysis.",
+      "parameters": {
+        "type": "OBJECT",
+        "properties": {
+          "max_items": {
+            "type": "INTEGER",
+            "description": "Maximum number of unique text entries to return (default 100)."
+          }
+        }
+      }
+    },
+    {
+      "name": "read_clipboard",
+      "description": "Read the user's current clipboard text (read-only) to analyze copied code, comparisons, messages, specs, or notes.",
+      "parameters": {
+        "type": "OBJECT",
+        "properties": {
+          "max_chars": {
+            "type": "INTEGER",
+            "description": "Maximum number of characters to return (default 8000)."
+          }
+        }
+      }
+    },
+    {
+      "name": "read_local_file",
+      "description": "Read a safe, non-secret local text/code/data file (.txt, .md, .csv, .json, .py, .log, .yaml, .html) strictly read-only for review or comparison. Secret files (.env, keys, tokens) are blocked.",
+      "parameters": {
+        "type": "OBJECT",
+        "properties": {
+          "file_path": {
+            "type": "STRING",
+            "description": "Absolute or user-relative path to the file to inspect."
+          }
+        },
+        "required": ["file_path"]
+      }
+    }
+  ]
+}
